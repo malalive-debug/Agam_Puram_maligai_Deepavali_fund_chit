@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Believe Inzideus Traders</title>
+<style>
+:root{--m:#7a1030;--g:#f2b705;--bg:#fff8ec}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Noto Sans Tamil",sans-serif;background:var(--bg);color:#2b1b17}
+header{background:var(--m);color:#fff;text-align:center;padding:14px;border-bottom:5px solid var(--g)}
+header h1{margin:0;font-size:1.35rem}header p{margin:4px 0 0;color:#ffe08a;font-size:.9rem}
+main{max-width:760px;margin:auto;padding:14px}
+.card{background:#fff;border:1px solid #eadbc0;border-radius:10px;padding:14px;margin-bottom:12px}
+h2{font-size:1.05rem;color:var(--m);margin:0 0 8px}
+label{display:block;font-size:.85rem;margin:10px 0 3px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #c9b58f;border-radius:7px;font:inherit;background:#fff}
+button,.btn{display:inline-block;background:var(--m);color:#fff;border:0;border-radius:7px;padding:10px 13px;margin:8px 6px 0 0;font:inherit;font-size:.9rem;cursor:pointer;text-decoration:none}
+.alt{background:#6d625c}.wa{background:#127c42}.sms{background:#1d5fa8}
+button:disabled{opacity:.5}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+nav button{margin:0;background:#fff;color:var(--m);border:1px solid var(--m)}
+nav button.on{background:var(--m);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.stats div{background:#fff;border:1px solid #eadbc0;border-radius:10px;padding:10px;font-size:.8rem}
+.stats b{display:block;font-size:1.35rem;color:var(--m)}
+.row{border-top:1px solid #eee0c8;padding:10px 0}
+pre{white-space:pre-wrap;font:inherit;background:#fffdf7;border:1px dashed var(--m);border-radius:8px;padding:14px}
+.hide{display:none!important}
+#demo{background:#ffe08a;text-align:center;padding:7px;font-size:.85rem}
+@media print{header,nav,#demo,.stats,button,.btn,.noprint{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Believe Inzideus Traders</h1>
+  <p>அகம் புறம் மளிகை – தீபாவளி சீட்டு 2027<br>Agam Puram Maligai – Deepavali Fund Chit 2027</p>
+</header>
+<div id="demo" class="hide">DEMO மாதிரி – data is NOT saved. Any password works.</div>
+<main>
+  <form id="login" class="card">
+    <h2>Admin Login / நிர்வாகி உள்நுழைவு</h2>
+    <label>User name / பயனர் பெயர்</label><input id="user" value="admin" required>
+    <label>Password / கடவுச்சொல்</label><input id="pass" type="password" required>
+    <button>Login / உள்நுழை</button>
+  </form>
+
+  <div id="app" class="hide">
+    <nav>
+      <button data-tab="home">Home / முகப்பு</button>
+      <button data-tab="members">Members / உறுப்பினர்</button>
+      <button data-tab="pay">Payment / பணம்</button>
+      <button data-tab="history">Receipts / ரசீது</button>
+      <button id="logout">Logout / வெளியேறு</button>
+    </nav>
+
+    <section id="home">
+      <div class="card"><label>Month / மாதம்</label><select id="homeMonth"></select></div>
+      <div class="stats" id="stats"></div>
+      <div class="card"><h2>Pending members / பாக்கி உள்ளவர்கள்</h2><div id="pending"></div></div>
+    </section>
+
+    <section id="members">
+      <form id="mform" class="card">
+        <h2>Add / Edit Member – உறுப்பினர் விவரம்</h2>
+        <input type="hidden" id="MemberID">
+        <label>Name / பெயர்</label><input id="Name" required>
+        <label>Address / முகவரி</label><textarea id="Address" rows="2" required></textarea>
+        <label>Mobile / கைபேசி எண்</label><input id="Mobile" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" required>
+        <label>Monthly amount / மாதத் தொகை (₹)</label><input id="MonthlyAmount" type="number" min="1" required>
+        <label>Pays by / செலுத்தும் முறை</label><select id="PayMode"><option>Cash</option><option>GPay</option></select>
+        <label>Status / நிலை</label><select id="Status"><option>Active</option><option>Closed</option></select>
+        <button>Save / சேமி</button><button type="reset" class="alt" id="mclear">Clear / அழி</button>
+      </form>
+      <div class="card"><input id="search" placeholder="Search name or mobile / தேடு"><div id="mlist"></div></div>
+    </section>
+
+    <section id="pay">
+      <form id="pform" class="card">
+        <h2>Receive Payment – பணம் பெறுதல்</h2>
+        <label>Member / உறுப்பினர்</label><select id="pMember" required></select>
+        <label>Fund month / சீட்டு மாதம்</label><select id="pMonth"></select>
+        <label>Paid date / செலுத்திய தேதி</label><input id="pDate" type="date" required>
+        <label>Amount / தொகை (₹)</label><input id="pAmount" type="number" min="1" required>
+        <label>Mode / முறை</label><select id="pMode"><option>Cash</option><option>GPay</option></select>
+        <label>GPay reference no. (optional)</label><input id="pRef">
+        <button id="psave">Save & Receipt / சேமித்து ரசீது</button>
+      </form>
+    </section>
+
+    <section id="receipt">
+      <div class="card">
+        <pre id="rtext"></pre>
+        <a class="btn wa" id="rwa" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn sms" id="rsms">SMS</a>
+        <button id="rprint">Print / PDF</button>
+      </div>
+    </section>
+
+    <section id="history"><div class="card"><h2>Receipts / ரசீதுகள்</h2><input id="hsearch" placeholder="Search name, mobile, receipt no."><div id="hlist"></div></div></section>
+  </div>
+</main>
+
+<script>
+/* ====== SETTINGS - edit these ====== */
+const API_URL = "https://script.google.com/macros/s/AKfycbxEzLwG90BLRI-f2GVzXPT67-40R19HnjugJYPp--Z7lXrDeFQVqMrB5-wy2jNmZ0pz/exec";   // paste your Apps Script Web app URL here
+const MONTHS = ["2027-01","2027-02","2027-03","2027-04","2027-05","2027-06","2027-07","2027-08","2027-09","2027-10"];
+/* =================================== */
+const TA = ["ஜனவரி","பிப்ரவரி","மார்ச்","ஏப்ரல்","மே","ஜூன்","ஜூலை","ஆகஸ்ட்","செப்டம்பர்","அக்டோபர்","நவம்பர்","டிசம்பர்"];
+const EN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const $ = id => document.getElementById(id);
+let token = sessionStorage.getItem("t") || "", members = [], payments = [], requestId = "";
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const rs = n => "₹" + Number(n).toLocaleString("en-IN");
+const mname = m => EN[+m.slice(5) - 1] + " " + m.slice(0, 4) + " / " + TA[+m.slice(5) - 1];
+const dmy = d => d.split("-").reverse().join("-");
+const today = () => new Date().toLocaleDateString("en-CA");
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2);
+const paid = () => payments.filter(p => p.Status === "Paid");
+const total = list => list.reduce((s, p) => s + Number(p.Amount), 0);
+
+/* Demo back end, used only while API_URL is empty */
+const demo = { members: [], payments: [] };
+function demoApi(action, data) {
+  if (action === "login") return { ok: true, token: "demo" };
+  if (action === "list") return { ok: true, ...structuredClone(demo) };
+  if (action === "saveMember") {
+    const i = demo.members.findIndex(m => m.MemberID === data.MemberID);
+    if (i >= 0) demo.members[i] = { ...data };
+    else demo.members.push({ ...data, MemberID: "M" + String(demo.members.length + 1).padStart(4, "0") });
+  }
+  if (action === "addPayment") {
+    const m = demo.members.find(x => x.MemberID === data.MemberID);
+    const p = { ...data, Name: m.Name, Mobile: m.Mobile, Status: "Paid", ReceiptNo: "BIT27-" + String(demo.payments.length + 1).padStart(4, "0") };
+    demo.payments.push(p);
+    return { ok: true, payment: p };
+  }
+  if (action === "cancelPayment") demo.payments.find(p => p.ReceiptNo === data.ReceiptNo).Status = "Cancelled";
+  return { ok: true };
+}
+
+async function api(action, data, extra) {
+  let r;
+  if (!API_URL) r = demoApi(action, data);
+  else {
+    const res = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action, data, token, ...extra }) });
+    r = await res.json();
+  }
+  if (!r.ok) {
+    if (r.error === "LOGIN") { signOut(); throw new Error("Please login again"); }
+    throw new Error(r.error);
+  }
+  return r;
+}
+const fail = e => alert(e.message === "Failed to fetch" ? "No internet or wrong API_URL" : e.message);
+
+function show(tab) {
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("hide", s.id !== tab));
+  document.querySelectorAll("nav [data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+}
+function signOut() {
+  token = ""; members = []; payments = []; sessionStorage.removeItem("t");
+  $("app").classList.add("hide"); $("login").classList.remove("hide");
+}
+async function load() {
+  const r = await api("list");
+  members = r.members; payments = r.payments;
+  $("login").classList.add("hide"); $("app").classList.remove("hide");
+  render();
+}
+
+function receiptText(p) {
+  const all = total(paid().filter(x => x.MemberID === p.MemberID));
+  return `Believe Inzideus Traders
+அகம் புறம் மளிகை – தீபாவளி சீட்டு 2027
+Deepavali Fund Chit 2027
+------------------------
+ரசீது / Receipt: ${p.ReceiptNo}
+தேதி / Date: ${dmy(p.PayDate)}
+பெயர் / Name: ${p.Name} (${p.MemberID})
+மாதம் / Month: ${mname(p.FundMonth)}
+தொகை / Amount: ${rs(p.Amount)}
+முறை / Mode: ${p.PayMode}${p.GPayRef ? " (" + p.GPayRef + ")" : ""}
+மொத்தம் செலுத்தியது / Total paid: ${rs(all)}
+
+நன்றி! Thank you!`;
+}
+const waLink = (mobile, text) => "https://wa.me/91" + mobile + "?text=" + encodeURIComponent(text);
+const smsLink = (mobile, text) => "sms:+91" + mobile + "?&body=" + encodeURIComponent(text);
+
+function openReceipt(p) {
+  const text = receiptText(p);
+  $("rtext").textContent = text;
+  $("rwa").href = waLink(p.Mobile, text);
+  $("rsms").href = smsLink(p.Mobile, text);
+  show("receipt");
+}
+
+function render() {
+  const month = $("homeMonth").value;
+  const active = members.filter(m => m.Status !== "Closed");
+  const mp = paid().filter(p => p.FundMonth === month);
+  const paidBy = id => total(mp.filter(p => p.MemberID === id));
+  const pending = active.filter(m => paidBy(m.MemberID) < Number(m.MonthlyAmount));
+  $("stats").innerHTML = [
+    ["Active members / உறுப்பினர்", active.length],
+    ["Total collected / மொத்த வசூல்", rs(total(paid()))],
+    ["This month / இந்த மாதம்", rs(total(mp))],
+    ["Month Cash / ரொக்கம்", rs(total(mp.filter(p => p.PayMode === "Cash")))],
+    ["Month GPay", rs(total(mp.filter(p => p.PayMode === "GPay")))],
+    ["Pending / பாக்கி", pending.length]
+  ].map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join("");
+
+  $("pending").innerHTML = pending.map(m => {
+    const due = Number(m.MonthlyAmount) - paidBy(m.MemberID);
+    const msg = `வணக்கம் ${m.Name}, ${mname(month)} தீபாவளி சீட்டு தொகை ${rs(due)} செலுத்தவும்.\nPlease pay ${rs(due)} for ${mname(month)} (Cash / GPay).\n- Believe Inzideus Traders`;
+    return `<div class="row"><b>${esc(m.Name)}</b> – ${esc(m.Mobile)} – ${rs(due)}<br>
+      <a class="btn wa" target="_blank" rel="noopener" href="${waLink(esc(m.Mobile), msg)}">WhatsApp</a>
+      <a class="btn sms" href="${smsLink(esc(m.Mobile), msg)}">SMS</a></div>`;
+  }).join("") || "<p>No pending / பாக்கி இல்லை</p>";
+
+  const q = $("search").value.toLowerCase();
+  $("mlist").innerHTML = members.filter(m => (m.Name + " " + m.Mobile).toLowerCase().includes(q)).map(m => {
+    const mine = paid().filter(p => p.MemberID === m.MemberID);
+    return `<div class="row"><b>${esc(m.Name)}</b> (${esc(m.MemberID)}) ${m.Status === "Closed" ? "– Closed" : ""}<br>
+      ${esc(m.Mobile)} · ${esc(m.Address)}<br>${rs(m.MonthlyAmount)} / month · ${esc(m.PayMode)} · Paid total ${rs(total(mine))}<br>
+      <button class="alt" data-edit="${esc(m.MemberID)}">Edit / திருத்து</button></div>`;
+  }).join("") || "<p>No members yet</p>";
+
+  const keep = $("pMember").value;
+  $("pMember").innerHTML = '<option value="">-- Select / தேர்வு --</option>' +
+    active.map(m => `<option value="${esc(m.MemberID)}">${esc(m.Name)} – ${esc(m.Mobile)}</option>`).join("");
+  $("pMember").value = keep;
+
+  const h = $("hsearch").value.toLowerCase();
+  $("hlist").innerHTML = [...payments].reverse().filter(p => (p.Name + " " + p.Mobile + " " + p.ReceiptNo).toLowerCase().includes(h)).map(p =>
+    `<div class="row"><b>${esc(p.ReceiptNo)}</b> · ${esc(p.Name)} · ${rs(p.Amount)} · ${esc(p.PayMode)}<br>
+     ${dmy(esc(p.PayDate))} · ${mname(esc(p.FundMonth))}<br>` +
+    (p.Status === "Paid"
+      ? `<button data-receipt="${esc(p.ReceiptNo)}">Receipt / ரசீது</button><button class="alt" data-cancel="${esc(p.ReceiptNo)}">Cancel / ரத்து</button>`
+      : "<i>Cancelled / ரத்து செய்யப்பட்டது</i>") + "</div>").join("") || "<p>No receipts yet</p>";
+}
+
+$("login").onsubmit = async e => {
+  e.preventDefault();
+  const button = e.target.querySelector("button");
+  button.disabled = true;
+  try {
+    const r = await api("login", null, { user: $("user").value.trim(), password: $("pass").value });
+    token = r.token; sessionStorage.setItem("t", token); $("pass").value = "";
+    await load(); show("home");
+  } catch (err) { fail(err); }
+  button.disabled = false;
+};
+$("logout").onclick = async () => { try { await api("logout"); } catch (e) {} signOut(); };
+document.querySelectorAll("nav [data-tab]").forEach(b => b.onclick = () => show(b.dataset.tab));
+
+$("mform").onsubmit = async e => {
+  e.preventDefault();
+  const button = e.target.querySelector("button");
+  button.disabled = true;
+  const data = {};
+  ["MemberID","Name","Address","Mobile","MonthlyAmount","PayMode","Status"].forEach(k => data[k] = $(k).value.trim());
+  try { await api("saveMember", data); e.target.reset(); $("MemberID").value = ""; await load(); alert("Saved / சேமிக்கப்பட்டது"); }
+  catch (err) { fail(err); }
+  button.disabled = false;
+};
+$("mclear").onclick = () => $("MemberID").value = "";
+
+$("pMember").onchange = () => {
+  const m = members.find(x => x.MemberID === $("pMember").value);
+  if (m) { $("pAmount").value = m.MonthlyAmount; $("pMode").value = m.PayMode; }
+};
+$("pform").oninput = () => requestId = "";
+$("pform").onsubmit = async e => {
+  e.preventDefault();
+  const data = { MemberID: $("pMember").value, FundMonth: $("pMonth").value, PayDate: $("pDate").value,
+    Amount: $("pAmount").value, PayMode: $("pMode").value, GPayRef: $("pRef").value.trim() };
+  const already = total(paid().filter(p => p.MemberID === data.MemberID && p.FundMonth === data.FundMonth));
+  if (already && !confirm("Already paid " + rs(already) + " for this month. Add again? / மீண்டும் சேர்க்கவா?")) return;
+  requestId = requestId || newId();   // same id on retry = no double entry
+  data.RequestID = requestId;
+  $("psave").disabled = true;
+  try {
+    const r = await api("addPayment", data);
+    requestId = ""; await load();
+    $("pMember").value = ""; $("pAmount").value = ""; $("pRef").value = "";
+    openReceipt(r.payment);
+  } catch (err) { fail(err); }
+  $("psave").disabled = false;
+};
+
+document.addEventListener("click", async e => {
+  const d = e.target.dataset;
+  if (d.edit) {
+    const m = members.find(x => x.MemberID === d.edit);
+    ["MemberID","Name","Address","Mobile","MonthlyAmount","PayMode","Status"].forEach(k => $(k).value = m[k]);
+    scrollTo(0, 0);
+  }
+  if (d.receipt) openReceipt(payments.find(p => p.ReceiptNo === d.receipt));
+  if (d.cancel && confirm("Cancel receipt " + d.cancel + "?")) {
+    try { await api("cancelPayment", { ReceiptNo: d.cancel }); await load(); } catch (err) { fail(err); }
+  }
+});
+["search","hsearch","homeMonth"].forEach(id => $(id).addEventListener("input", render));
+$("rprint").onclick = () => print();
+
+const options = MONTHS.map(m => `<option value="${m}">${mname(m)}</option>`).join("");
+$("homeMonth").innerHTML = $("pMonth").innerHTML = options;
+const now = today().slice(0, 7);
+$("homeMonth").value = $("pMonth").value = MONTHS.includes(now) ? now : MONTHS[0];
+$("pDate").value = today();
+if (!API_URL) $("demo").classList.remove("hide");
+show("home");
+if (token) load().catch(signOut);
+</script>
+</body>
+</html>
