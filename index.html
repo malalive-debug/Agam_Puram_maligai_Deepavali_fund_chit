@@ -29,8 +29,13 @@ nav button.on{background:var(--m);color:#fff}
 .row{border-top:1px solid #c5dcb0;padding:10px 0}
 pre{white-space:pre-wrap;font:inherit;background:#f7fbf2;border:1px dashed var(--m);border-radius:8px;padding:14px}
 .hide{display:none!important}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.8rem}
+th,td{border:1px solid #888;padding:4px 6px;text-align:left;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+.ptitle{text-align:center;margin-bottom:8px;font-size:.9rem}
 #demo{background:#ffe08a;text-align:center;padding:7px;font-size:.85rem}
-@media print{header,nav,#demo,.stats,button,.btn,.noprint{display:none!important}body{background:#fff}}
+@media print{header,nav,#demo,.stats,button,.btn,.noprint{display:none!important}body{background:#fff}main{max-width:none;padding:0}.card{border:0;padding:0;margin:0}.scroll{overflow:visible}table{font-size:8pt}th,td{padding:2px 3px}thead{display:table-header-group}tr{break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -54,6 +59,7 @@ pre{white-space:pre-wrap;font:inherit;background:#f7fbf2;border:1px dashed var(-
       <button data-tab="members">Members / உறுப்பினர்</button>
       <button data-tab="pay">Payment / பணம்</button>
       <button data-tab="history">Receipts / ரசீது</button>
+      <button data-tab="reports">Reports / அறிக்கை</button>
       <button id="logout">Logout / வெளியேறு</button>
     </nav>
 
@@ -98,6 +104,20 @@ pre{white-space:pre-wrap;font:inherit;background:#f7fbf2;border:1px dashed var(-
         <a class="btn sms" id="rsms">SMS</a>
         <button id="rprint">Print / PDF</button>
       </div>
+    </section>
+
+    <section id="reports">
+      <div class="card noprint">
+        <label>Report / அறிக்கை</label>
+        <select id="repType">
+          <option value="list">Member list / உறுப்பினர் பட்டியல்</option>
+          <option value="one">One member payments / ஒரு உறுப்பினர் விவரம்</option>
+          <option value="all">All members month-wise / மாத வாரியாக</option>
+        </select>
+        <div id="repMemberBox"><label>Member / உறுப்பினர்</label><select id="repMember"></select></div>
+        <button id="repPrint">Print / PDF</button>
+      </div>
+      <div class="card" id="repOut"></div>
     </section>
 
     <section id="history"><div class="card"><h2>Receipts / ரசீதுகள்</h2><input id="hsearch" placeholder="Search name, mobile, receipt no."><div id="hlist"></div></div></section>
@@ -202,6 +222,7 @@ function openReceipt(p) {
 }
 
 function render() {
+  report();
   const month = $("homeMonth").value;
   const active = members.filter(m => m.Status !== "Closed");
   const mp = paid().filter(p => p.FundMonth === month);
@@ -245,6 +266,50 @@ function render() {
       ? `<button data-receipt="${esc(p.ReceiptNo)}">Receipt / ரசீது</button><button class="alt" data-cancel="${esc(p.ReceiptNo)}">Cancel / ரத்து</button>`
       : "<i>Cancelled / ரத்து செய்யப்பட்டது</i>") + "</div>").join("") || "<p>No receipts yet</p>";
 }
+
+function table(head, rows, nums) {
+  const cell = (tag, v, i) => `<${tag}${nums.includes(i) ? ' class="n"' : ""}>${v}</${tag}>`;
+  return `<div class="scroll"><table><thead><tr>${head.map((v, i) => cell("th", v, i)).join("")}</tr></thead><tbody>` +
+    rows.map(r => `<tr>${r.map((v, i) => cell("td", v, i)).join("")}</tr>`).join("") + "</tbody></table></div>";
+}
+function report() {
+  const keep = $("repMember").value;
+  $("repMember").innerHTML = members.map(m => `<option value="${esc(m.MemberID)}">${esc(m.Name)} – ${esc(m.Mobile)}</option>`).join("");
+  if (members.some(m => m.MemberID === keep)) $("repMember").value = keep;
+  const type = $("repType").value;
+  $("repMemberBox").classList.toggle("hide", type !== "one");
+  const of = (id, month) => paid().filter(p => p.MemberID === id && (!month || p.FundMonth === month));
+  const short = m => EN[+m.slice(5) - 1] + " " + m.slice(2, 4);
+  let title = "", body = "<p>No members yet</p>";
+  if (members.length && type === "list") {
+    title = "Member list / உறுப்பினர் பட்டியல்";
+    body = table(["ID", "Name / பெயர்", "Address / முகவரி", "Mobile", "Monthly", "Mode", "Status", "Paid total"],
+      members.map(m => [esc(m.MemberID), esc(m.Name), esc(m.Address), esc(m.Mobile), rs(m.MonthlyAmount), esc(m.PayMode), esc(m.Status), rs(total(of(m.MemberID)))]), [4, 7]) +
+      `<p><b>Members: ${members.length} · Total paid: ${rs(total(paid()))}</b></p>`;
+  } else if (members.length && type === "one") {
+    const m = members.find(x => x.MemberID === $("repMember").value);
+    title = "Payment details / பணம் செலுத்திய விவரம்";
+    const rows = [];
+    MONTHS.forEach(month => {
+      const list = of(m.MemberID, month);
+      if (!list.length) rows.push([mname(month), "-", "-", "-", "-"]);
+      list.forEach(p => rows.push([mname(month), dmy(esc(p.PayDate)), esc(p.ReceiptNo), esc(p.PayMode), rs(p.Amount)]));
+    });
+    const got = total(of(m.MemberID)), full = Number(m.MonthlyAmount) * MONTHS.length;
+    body = `<p><b>${esc(m.Name)}</b> (${esc(m.MemberID)})<br>${esc(m.Address)}<br>Mobile: ${esc(m.Mobile)} · Monthly: ${rs(m.MonthlyAmount)}</p>` +
+      table(["Month / மாதம்", "Date / தேதி", "Receipt", "Mode", "Amount"], rows, [4]) +
+      `<p><b>Total paid / செலுத்தியது: ${rs(got)}<br>Balance for ${MONTHS.length} months / மீதம்: ${rs(Math.max(full - got, 0))}</b></p>`;
+  } else if (members.length) {
+    title = "Month-wise payments / மாத வாரியான விவரம்";
+    const rows = members.map(m => [esc(m.MemberID), esc(m.Name),
+      ...MONTHS.map(month => total(of(m.MemberID, month)) || "-"), total(of(m.MemberID))]);
+    rows.push(["", "<b>Total</b>", ...MONTHS.map(month => total(paid().filter(p => p.FundMonth === month))), total(paid())]);
+    body = table(["ID", "Name", ...MONTHS.map(short), "Total"], rows, MONTHS.map((x, i) => i + 2).concat(MONTHS.length + 2));
+  }
+  $("repOut").innerHTML = `<div class="ptitle"><b>Believe Inzideus Traders (அகம் புறம் மளிகை)</b><br>Deepavali Fund 2027 – ${title}<br>Date: ${dmy(today())}</div>` + body;
+}
+["repType", "repMember"].forEach(id => $(id).addEventListener("change", report));
+$("repPrint").onclick = () => print();
 
 $("login").onsubmit = async e => {
   e.preventDefault();
